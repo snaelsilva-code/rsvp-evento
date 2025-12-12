@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RSVP</title>
+  <style>
+    body{font-family:system-ui,Arial;max-width:520px;margin:40px auto;padding:16px}
+    h1{margin-bottom:8px}
+    label{margin-top:14px;display:block}
+    input,select,textarea,button{width:100%;padding:10px;font-size:16px;margin-top:6px}
+    button{margin-top:20px;cursor:pointer}
+    .ok{color:green;margin-top:12px}
+    .err{color:crimson;margin-top:12px}
+  </style>
+</head>
+<body>
+
+<h1>Confirmação de Presença</h1>
+
+<form id="form">
+  <label>Nome *</label>
+  <input name="nome" required>
+
+  <label>Email *</label>
+  <input name="email" type="email" required>
+
+  <label>Telefone</label>
+  <input name="telefone">
+
+  <label>Quantidade</label>
+  <input name="qtd" type="number" min="1" max="5" value="1">
+
+  <label>Status</label>
+  <select name="status">
+    <option value="confirmado">Confirmado</option>
+    <option value="talvez">Talvez</option>
+    <option value="nao_vou">Não vou</option>
+  </select>
+
+  <label>Observação</label>
+  <textarea name="observacao" rows="3"></textarea>
+
+  <button type="submit">Enviar</button>
+  <div id="msg"></div>
+</form>
+
+<script>
+  const ENDPOINT = "https://script.google.com/macros/s/AKfycbzTzLHItC6rbFQDzHp3lnaZAiJMkVWlMjkk0RgsThRra01UtzqjqIv4rUYzlhrcViXHBQ/exec
+";
+
+  const form = document.getElementById("form");
+  const msg = document.getElementById("msg");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    msg.textContent = "Enviando...";
+    msg.className = "";
+
+    const data = Object.fromEntries(new FormData(form).entries());
+    data.qtd = Number(data.qtd || 1);
+
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(data)
+      });
+
+      const out = await res.json();
+
+      if (!out.ok) throw new Error(out.error);
+
+      msg.textContent = "Presença confirmada 🙌";
+      msg.className = "ok";
+      form.reset();
+    } catch (err) {
+      msg.textContent = err.message;
+      msg.className = "err";
+    }
+  });
+</script>
+
+</body>
+</html>
+
+
